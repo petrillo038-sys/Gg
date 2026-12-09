@@ -1,0 +1,53 @@
+name: Gerar APKs Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'launcher-tv-box.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extrair projeto
+        run: |
+          mkdir -p projeto
+          unzip -q -o launcher-tv-box.zip -d projeto
+          ls projeto
+
+      - name: Compilar os dois aplicativos
+        run: |
+          cd projeto
+          gradle :launcher:assembleDebug :controle:assembleDebug --no-daemon
+
+      - name: Salvar APK Launcher TV
+        uses: actions/upload-artifact@v4
+        with:
+          name: Launcher-TV-APK
+          path: projeto/launcher/build/outputs/apk/debug/*.apk
+
+      - name: Salvar APK Controle TV
+        uses: actions/upload-artifact@v4
+        with:
+          name: Controle-TV-APK
+          path: projeto/controle/build/outputs/apk/debug/*.apk
